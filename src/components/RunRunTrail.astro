@@ -1,0 +1,14 @@
+---
+interface Props { class?: string; }
+const { class: className = "" } = Astro.props;
+---
+<div class:list={["runrun-trail", className]} aria-hidden="true">
+  {[0, 1, 2, 3].map(() => (
+    <svg viewBox="0 0 32 36" fill="currentColor"><ellipse cx="7" cy="12" rx="4" ry="5" transform="rotate(-25 7 12)"/><ellipse cx="14" cy="7" rx="4" ry="5"/><ellipse cx="23" cy="9" rx="4" ry="5" transform="rotate(20 23 9)"/><ellipse cx="28" cy="17" rx="3" ry="4" transform="rotate(35 28 17)"/><path d="M8 25c0-5 5-10 9-10s10 7 10 12c0 5-5 5-9 3-4 2-10 1-10-5Z"/></svg>
+  ))}
+</div>
+<style>
+.runrun-trail { display: flex; align-items: center; gap: 24px; color: var(--brand); opacity: .13; pointer-events: none; }
+.runrun-trail svg { width: 28px; height: 32px; transform: rotate(55deg); }
+.runrun-trail svg:nth-child(even) { margin-top: 28px; }
+</style>

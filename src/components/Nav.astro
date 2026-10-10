@@ -63,13 +63,24 @@ const links = [
 	toggle?.addEventListener("click", () => {
 		const open = mobile?.classList.toggle("open");
 		toggle.setAttribute("aria-expanded", String(!!open));
+		toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
 	});
 	mobile?.querySelectorAll("a").forEach((a) =>
 		a.addEventListener("click", () => {
 			mobile.classList.remove("open");
 			toggle?.setAttribute("aria-expanded", "false");
+			toggle?.setAttribute("aria-label", "Abrir menú");
 		})
 	);
+
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape" && mobile?.classList.contains("open")) {
+			mobile.classList.remove("open");
+			toggle?.setAttribute("aria-expanded", "false");
+			toggle?.setAttribute("aria-label", "Abrir menú");
+			toggle?.focus();
+		}
+	});
 
 	// Reveal on scroll
 	const items = document.querySelectorAll(".reveal");
@@ -85,7 +96,10 @@ const links = [
 			},
 			{ threshold: 0.12 }
 		);
-		items.forEach((el) => io.observe(el));
+		items.forEach((el) => {
+			if (el.getBoundingClientRect().top > window.innerHeight) el.classList.add("pending");
+			io.observe(el);
+		});
 	} else {
 		items.forEach((el) => el.classList.add("in"));
 	}
