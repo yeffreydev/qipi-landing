@@ -620,11 +620,74 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 .btn:hover { box-shadow: 0 8px 24px var(--brand-soft); transform: translateY(-2px); }
 .btn:hover .arr { transform: translate(2px, -2px); }
 .btn .arr { transition: transform .25s ease; }
-.reveal.pending { opacity: 0; transform: translateY(22px); }
-.reveal.in { opacity: 1; transform: none; }
+.reveal.pending:not(.in) { opacity: 0; }
+
+/* ===== Movimiento =====
+   Se anima con las propiedades sueltas `translate`/`rotate`/`scale` para no
+   pisar el `transform` que cada pieza ya usa en su página. */
+:root { --spring: cubic-bezier(0.16, 1, 0.3, 1); }
+@view-transition { navigation: auto; }
+@keyframes ln-rise { from { opacity: 0; translate: 0 34px; } }
+@keyframes ln-pop { from { opacity: 0; scale: 0.82; translate: 0 40px; } }
+@keyframes ln-sway { 50% { rotate: -3deg; } }
+@keyframes ln-turn { to { rotate: 360deg; } }
+@keyframes ln-draw { from { stroke-dashoffset: 1; } }
+@keyframes ln-fade { from { opacity: 0; } }
+@keyframes ln-underline { from { clip-path: inset(0 100% 0 0); } }
+@keyframes ln-step { 0%, 60%, 100% { opacity: 1; } 30% { opacity: 0.25; } }
+@keyframes ln-ring { from { box-shadow: 0 0 0 0 rgba(10, 143, 128, 0.45); } to { box-shadow: 0 0 0 18px rgba(10, 143, 128, 0); } }
+
+.navbar { view-transition-name: navbar; }
+.hero .hero-copy > * { animation: ln-rise 0.9s var(--spring) backwards; }
+.hero .hero-copy > :nth-child(2) { animation-delay: 90ms; }
+.hero .hero-copy > :nth-child(3) { animation-delay: 180ms; }
+.hero .hero-copy > :nth-child(4) { animation-delay: 260ms; }
+.hero .hero-copy > :nth-child(n + 5) { animation-delay: 340ms; }
+.hero .hero-accent::after { animation: ln-underline 0.9s var(--spring) 0.7s backwards; }
+
+main .hero-visual { --mx: 0; --my: 0; }
+main .hero-visual > :is(.mock-card, .mock-members, .token-tile) { animation: ln-pop 1s var(--spring) 0.2s backwards; translate: calc(var(--mx) * -16px) calc(var(--my) * -12px); transition: translate 0.5s var(--spring); }
+main .hero-visual > :is(.mock-econ, .token-chip) { animation: ln-pop 1s var(--spring) 0.42s backwards; translate: calc(var(--mx) * 30px) calc(var(--my) * 22px); transition: translate 0.5s var(--spring); }
+main .hero-visual > .mock-cc { animation: ln-pop 1s var(--spring) 0.42s backwards, ln-sway 7s ease-in-out 1.5s infinite; translate: calc(var(--mx) * 34px) calc(var(--my) * 24px); transition: translate 0.5s var(--spring); }
+main .hero-visual > .mascot-hero { animation: ln-pop 1.1s var(--spring) 0.3s backwards, mascot-float 8s ease-in-out infinite; translate: calc(var(--mx) * 12px) calc(var(--my) * 10px); transition: translate 0.5s var(--spring); }
+main .hero-visual > .hero-orbit::after { animation: ln-turn 70s linear infinite; }
+.hero-trail svg { animation: ln-step 3.2s ease-in-out infinite; }
+.hero-trail svg:nth-child(2) { animation-delay: 0.3s; }
+.hero-trail svg:nth-child(3) { animation-delay: 0.6s; }
+.hero-trail svg:nth-child(4) { animation-delay: 0.9s; }
+
+/* Secciones: entra la tarjeta y después, en cascada, lo que lleva dentro. */
+.reveal.pending.in { animation: ln-rise 0.9s var(--spring) var(--d, 0ms) backwards; }
+.reveal.pending.in :is(.feature, .value, .g-item, .faq-item, .mascot) { animation: ln-rise 0.8s var(--spring) 0.45s backwards; }
+.reveal.pending.in :is(.feature, .value, .g-item, .faq-item):nth-child(1) { animation-delay: 0.15s; }
+.reveal.pending.in :is(.feature, .value, .g-item, .faq-item):nth-child(2) { animation-delay: 0.24s; }
+.reveal.pending.in :is(.feature, .value, .g-item, .faq-item):nth-child(3) { animation-delay: 0.33s; }
+.chart .chart-line { stroke-dasharray: 1; }
+.reveal.pending.in .chart-line { animation: ln-draw 1.6s var(--spring) 0.4s backwards; }
+.reveal.pending.in .chart-area { animation: ln-fade 1s ease 1s backwards; }
+
+/* Respuesta al cursor */
+.feature .icon-line, .step .icon-line, .pillar .icon-line { transition: rotate 0.5s var(--spring), scale 0.5s var(--spring); }
+:is(.feature, .step, .pillar):hover .icon-line { rotate: -6deg; scale: 1.1; }
+:is(.plan, .post, .featured, .pillar, .bento article) { transition: translate 0.45s var(--spring), box-shadow 0.45s var(--spring); }
+:is(.plan, .post, .featured, .pillar, .bento article):hover { translate: 0 -5px; box-shadow: var(--shadow-card); }
+.wa-fab { animation: ln-pop 0.8s var(--spring) 0.9s backwards, ln-ring 2.6s ease-out 2s infinite; }
+
+/* Menú móvil y preguntas */
+.navbar-mobile.open { animation: ln-menu 0.4s var(--spring); }
+.navbar-mobile.open > * { animation: ln-rise 0.5s var(--spring) backwards; }
+.navbar-mobile.open > :nth-child(2) { animation-delay: 40ms; }
+.navbar-mobile.open > :nth-child(3) { animation-delay: 80ms; }
+.navbar-mobile.open > :nth-child(4) { animation-delay: 120ms; }
+.navbar-mobile.open > :nth-child(n + 5) { animation-delay: 160ms; }
+@keyframes ln-menu { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -40px 0); } }
+.faq-item { interpolate-size: allow-keywords; }
+.faq-item::details-content { block-size: 0; overflow: clip; transition: block-size 0.4s var(--spring), content-visibility 0.4s allow-discrete; }
+.faq-item[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal.pending { opacity: 1; transform: none; }
+  .reveal.pending:not(.in) { opacity: 1; }
+  @view-transition { navigation: none; }
   .btn:hover { transform: none; }
 }

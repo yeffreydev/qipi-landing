@@ -82,17 +82,19 @@ const links = [
 		}
 	});
 
-	// Reveal on scroll
-	const items = document.querySelectorAll(".reveal");
+	// Aparición al hacer scroll: lo que ya se ve al cargar no se oculta, y los
+	// hermanos que entran juntos lo hacen en cascada (--d).
+	const items = document.querySelectorAll<HTMLElement>(".reveal");
 	if ("IntersectionObserver" in window && items.length) {
 		const io = new IntersectionObserver(
 			(entries) => {
-				entries.forEach((e) => {
-					if (e.isIntersecting) {
+				entries
+					.filter((e) => e.isIntersecting)
+					.forEach((e, i) => {
+						(e.target as HTMLElement).style.setProperty("--d", `${i * 90}ms`);
 						e.target.classList.add("in");
 						io.unobserve(e.target);
-					}
-				});
+					});
 			},
 			{ threshold: 0.12 }
 		);
@@ -100,7 +102,19 @@ const links = [
 			if (el.getBoundingClientRect().top > window.innerHeight) el.classList.add("pending");
 			io.observe(el);
 		});
-	} else {
-		items.forEach((el) => el.classList.add("in"));
+	}
+
+	// Profundidad del hero: las piezas siguen al cursor a distinta distancia.
+	const hero = document.querySelector<HTMLElement>(".hero");
+	const visual = hero?.querySelector<HTMLElement>(".hero-visual");
+	if (hero && visual && window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
+		hero.addEventListener("pointermove", (e) => {
+			visual.style.setProperty("--mx", (e.clientX / window.innerWidth - 0.5).toFixed(3));
+			visual.style.setProperty("--my", (e.clientY / window.innerHeight - 0.5).toFixed(3));
+		});
+		hero.addEventListener("pointerleave", () => {
+			visual.style.setProperty("--mx", "0");
+			visual.style.setProperty("--my", "0");
+		});
 	}
 </script>
